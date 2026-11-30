@@ -208,7 +208,7 @@ $("#createBusiness").onclick=async()=>{
 };
 $("#createOffer").onclick=async()=>{
  if(!$("#oCampaign").value||!$("#oBusiness").value)return status("Choose a campaign and business first.");
- const {error}=await sb.from("offers").insert({campaign_id:$("#oCampaign").value,business_id:$("#oBusiness").value,title:$("#oTitle").value,description:$("#oDescription").value,terms:$("#oTerms").value,design_theme:$("#oDesignTheme").value,design_icon:$("#oDesignIcon").value.trim()||null,design_label:$("#oDesignLabel").value.trim()||null,active:true});
+ const {error}=await sb.from("offers").insert({campaign_id:$("#oCampaign").value,business_id:$("#oBusiness").value,title:$("#oTitle").value,description:$("#oDescription").value,terms:$("#oTerms").value,design_theme:$("#oDesignTheme").value,design_icon:$("#oDesignIcon").value.trim()||null,design_label:$("#oDesignLabel").value.trim()||null,design_image_url:OFFER_IMAGE_PRESETS[0].url,design_headline:"A special treat awaits",active:true});
  if(error)return status("Offer creation failed: "+error.message);
  ["oTitle","oDescription","oTerms","oDesignIcon","oDesignLabel"].forEach(id=>$("#"+id).value="");$("#oDesignTheme").value="classic";status("Offer created.");await offers();
 };
