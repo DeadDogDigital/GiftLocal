@@ -136,7 +136,7 @@ function updateOfferDesignPreview(){
  const image=selectedDesignImage;
  const business=selectedDesignOffer.businesses?.name||"Local business";
  const title=selectedDesignOffer.title||"Your offer";
- $("#offerDesignPreview").innerHTML='<article class="offer theme-'+theme+'"><img class="offer-photo" src="'+esc(image)+'" alt=""><div class="offer-content"><div class="offer-kicker"><span class="offer-label">'+esc(label||"A little Christmas extra")+'</span><span class="offer-number">OFFER 01</span></div><div class="business">'+esc(business)+'</div><h3>'+esc(headline)+'</h3><p>'+esc(selectedDesignOffer.description||title)+'</p><div class="meta">'+esc(selectedDesignOffer.terms||"Offer terms")+'</div><button type="button" disabled>Use this treat</button></div></article>';
+ $("#offerDesignPreview").innerHTML='<article class="offer theme-'+theme+'">'+(image?'<img class="offer-photo" src="'+esc(image)+'" alt="">':'')+'<div class="offer-content"><div class="offer-kicker"><span class="offer-label">'+esc(label||"A little Christmas extra")+'</span><span class="offer-number">OFFER 01</span></div><div class="business">'+esc(business)+'</div><h3>'+esc(headline)+'</h3><p>'+esc(selectedDesignOffer.description||title)+'</p><div class="meta">'+esc(selectedDesignOffer.terms||"Offer terms")+'</div><button type="button" disabled>Use this treat</button></div></article>';
 }
 window.designOffer=async id=>{
  const {data:o,error}=await sb.from("offers").select("*,businesses(name)").eq("id",id).single();
