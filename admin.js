@@ -118,7 +118,11 @@ window.editOffer=async id=>{
  const terms=prompt("Offer terms:",o.terms||"");if(terms===null)return;
  const valid_from=prompt("Valid from (YYYY-MM-DD; leave blank to keep unchanged):",o.valid_from||"");if(valid_from===null)return;
  const valid_until=prompt("Valid until (YYYY-MM-DD; leave blank to keep unchanged):",o.valid_until||"");if(valid_until===null)return;
- const updates={title:title.trim(),description,terms};
+ const design_theme=prompt("Offer style (classic, evergreen, cranberry, midnight):",o.design_theme||"classic");if(design_theme===null)return;
+ const design_icon=prompt("Small icon (optional emoji):",o.design_icon||"");if(design_icon===null)return;
+ const design_label=prompt("Small offer label (optional):",o.design_label||"");if(design_label===null)return;
+ if(!["classic","evergreen","cranberry","midnight"].includes(design_theme.trim()))return status("Choose classic, evergreen, cranberry or midnight. No changes saved.");
+ const updates={title:title.trim(),description,terms,design_theme:design_theme.trim(),design_icon:design_icon.trim()||null,design_label:design_label.trim()||null};
  if(valid_from.trim())updates.valid_from=valid_from.trim();if(valid_until.trim())updates.valid_until=valid_until.trim();
  const {error:saveError}=await sb.from("offers").update(updates).eq("id",id);if(saveError)return status("Offer update failed: "+saveError.message);
  status("Offer updated.");await offers();
@@ -144,9 +148,9 @@ $("#createBusiness").onclick=async()=>{
 };
 $("#createOffer").onclick=async()=>{
  if(!$("#oCampaign").value||!$("#oBusiness").value)return status("Choose a campaign and business first.");
- const {error}=await sb.from("offers").insert({campaign_id:$("#oCampaign").value,business_id:$("#oBusiness").value,title:$("#oTitle").value,description:$("#oDescription").value,terms:$("#oTerms").value,active:true});
+ const {error}=await sb.from("offers").insert({campaign_id:$("#oCampaign").value,business_id:$("#oBusiness").value,title:$("#oTitle").value,description:$("#oDescription").value,terms:$("#oTerms").value,design_theme:$("#oDesignTheme").value,design_icon:$("#oDesignIcon").value.trim()||null,design_label:$("#oDesignLabel").value.trim()||null,active:true});
  if(error)return status("Offer creation failed: "+error.message);
- ["oTitle","oDescription","oTerms"].forEach(id=>$("#"+id).value="");status("Offer created.");await offers();
+ ["oTitle","oDescription","oTerms","oDesignIcon","oDesignLabel"].forEach(id=>$("#"+id).value="");$("#oDesignTheme").value="classic";status("Offer created.");await offers();
 };
 
 $("#createManualBooklet").onclick=async()=>{
