@@ -187,40 +187,6 @@ $("#saveOfferDesign").onclick=async()=>{
  $("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;pendingDesignUpload=null;
  status("Offer design saved.");await offers();
 };
-function updateOfferDesignPreview(){
- if(!selectedDesignOffer)return;
- const theme=$("#editDesignTheme").value;
- const icon=$("#editDesignIcon").value.trim();
- const label=$("#editDesignLabel").value.trim();
- $("#offerDesignPreview").innerHTML='<article class="offer theme-'+theme+'"><div class="business">'+esc(selectedDesignOffer.businesses?.name||"Local business")+'</div>'+(icon||label?'<div class="offer-personality">'+(icon?'<span class="offer-icon">'+esc(icon)+'</span>':'')+(label?'<span class="offer-label">'+esc(label)+'</span>':'')+'</div>':'')+'<h3>'+esc(selectedDesignOffer.title)+'</h3><p>'+esc(selectedDesignOffer.description||"Your offer description will appear here.")+'</p><div class="meta">'+esc(selectedDesignOffer.terms||"Offer terms")+'</div></article>';
-}
-window.designOffer=async id=>{
- const {data:o,error}=await sb.from("offers").select("*,businesses(name)").eq("id",id).single();
- if(error)return status("Could not open offer design: "+error.message);
- selectedDesignOffer=o;
- $("#editDesignTheme").value=["classic","evergreen","cranberry","midnight"].includes(o.design_theme)?o.design_theme:"classic";
- $("#editDesignIcon").value=o.design_icon||"";
- $("#editDesignLabel").value=o.design_label||"";
- updateOfferDesignPreview();
- $("#offerDesignEditor").classList.remove("hidden");
- $("#offerDesignEditor").scrollIntoView({behavior:"smooth",block:"center"});
-};
-["editDesignTheme","editDesignIcon","editDesignLabel"].forEach(id=>$("#"+id).addEventListener("input",updateOfferDesignPreview));
-$("#closeDesignEditor").onclick=()=>{$("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;};
-$("#cancelOfferDesign").onclick=$("#closeDesignEditor").onclick;
-$("#saveOfferDesign").onclick=async()=>{
- if(!selectedDesignOffer)return;
- const button=$("#saveOfferDesign");button.disabled=true;button.textContent="Saving…";
- const design_theme=$("#editDesignTheme").value;
- const design_icon=$("#editDesignIcon").value.trim()||null;
- const design_label=$("#editDesignLabel").value.trim()||null;
- const {error}=await sb.from("offers").update({design_theme,design_icon,design_label}).eq("id",selectedDesignOffer.id);
- button.disabled=false;button.textContent="Save design";
- if(error)return status("Could not save offer design: "+error.message);
- $("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;
- status("Offer design saved.");await offers();
-};
-
 window.toggleOffer=async(id,active)=>{
  if(!confirm("Are you sure you want to "+(active?"activate":"pause")+" this offer?"))return;
  const {error}=await sb.from("offers").update({active}).eq("id",id);if(error)return status("Offer status change failed: "+error.message);
