@@ -98,7 +98,10 @@ async function load(){
       }
       const mapQuery=encodeURIComponent([biz.name||"local business","Hexham","Northumberland"].filter(Boolean).join(" "));
       const directions='<div class="offer-location"><span>📍 '+esc(biz.category||"Independent Hexham business")+'</span><a class="directions-link" href="https://www.google.com/maps/search/?api=1&query='+mapQuery+'" target="_blank" rel="noopener noreferrer">Find in Hexham ↗</a></div>';
-      return '<article class="offer '+(r?"used":"")+'">'+
+      const theme=["classic","evergreen","cranberry","midnight"].includes(o.design_theme)?o.design_theme:"classic";
+      const offerIntro=(o.design_icon?'<span class="offer-icon" aria-hidden="true">'+esc(o.design_icon)+'</span>':"")+(o.design_label?'<span class="offer-label">'+esc(o.design_label)+'</span>':"");
+      return '<article class="offer theme-'+theme+' '+(r?"used":"")+'">'+
+        (offerIntro?'<div class="offer-personality">'+offerIntro+'</div>':"")+
         '<div class="business">'+esc(biz.name||"Hexham business")+'</div>'+
         '<h3>'+esc(o.title)+'</h3>'+
         '<p>'+esc(o.description||"A little something from Santa.")+'</p>'+
