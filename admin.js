@@ -89,7 +89,7 @@ async function businesses(){
 async function offers(){
  const {data,error}=await sb.from("offers").select("*,businesses(name),campaigns(name)").order("created_at",{ascending:false});
  if(error)return status("Could not load offers: "+error.message);
- $("#offers").innerHTML=(data||[]).map(o=>'<div class="row"><div><strong>'+esc(o.title)+'</strong><div class="muted">'+esc(o.businesses?.name||"")+' · '+esc(o.campaigns?.name||"")+'</div><div class="muted">'+(o.active?"Active":"Paused")+'</div></div><div><button class="secondary" onclick="editOffer(\''+o.id+'\')">Edit</button> <button class="secondary" onclick="toggleOffer(\''+o.id+'\','+(o.active?"false":"true")+')">'+(o.active?"Pause":"Activate")+'</button></div></div>').join("")||'<p class="muted">No offers.</p>';
+ $("#offers").innerHTML=(data||[]).map(o=>'<div class="row"><div><strong>'+esc(o.title)+'</strong><div class="muted">'+esc(o.businesses?.name||"")+' · '+esc(o.campaigns?.name||"")+'</div><div class="muted">'+(o.active?"Active":"Paused")+'</div></div><div class="offer-actions"><button class="secondary" onclick="editOffer(\''+o.id+'\')">Edit details</button><button class="secondary" onclick="designOffer(\''+o.id+'\')">Design</button><button class="secondary" onclick="toggleOffer(\''+o.id+'\','+(o.active?"false":"true")+')">'+(o.active?"Pause":"Activate")+'</button></div></div>').join("")||'<p class="muted">No offers.</p>';
 }
 window.editBusiness=async id=>{
  const {data:b,error}=await sb.from("businesses").select("*").eq("id",id).single();if(error)return status("Could not open business: "+error.message);
@@ -118,15 +118,47 @@ window.editOffer=async id=>{
  const terms=prompt("Offer terms:",o.terms||"");if(terms===null)return;
  const valid_from=prompt("Valid from (YYYY-MM-DD; leave blank to keep unchanged):",o.valid_from||"");if(valid_from===null)return;
  const valid_until=prompt("Valid until (YYYY-MM-DD; leave blank to keep unchanged):",o.valid_until||"");if(valid_until===null)return;
- const design_theme=prompt("Offer style (classic, evergreen, cranberry, midnight):",o.design_theme||"classic");if(design_theme===null)return;
- const design_icon=prompt("Small icon (optional emoji):",o.design_icon||"");if(design_icon===null)return;
- const design_label=prompt("Small offer label (optional):",o.design_label||"");if(design_label===null)return;
- if(!["classic","evergreen","cranberry","midnight"].includes(design_theme.trim()))return status("Choose classic, evergreen, cranberry or midnight. No changes saved.");
- const updates={title:title.trim(),description,terms,design_theme:design_theme.trim(),design_icon:design_icon.trim()||null,design_label:design_label.trim()||null};
+ const updates={title:title.trim(),description,terms};
  if(valid_from.trim())updates.valid_from=valid_from.trim();if(valid_until.trim())updates.valid_until=valid_until.trim();
  const {error:saveError}=await sb.from("offers").update(updates).eq("id",id);if(saveError)return status("Offer update failed: "+saveError.message);
  status("Offer updated.");await offers();
 };
+
+let selectedDesignOffer=null;
+function updateOfferDesignPreview(){
+ if(!selectedDesignOffer)return;
+ const theme=$("#editDesignTheme").value;
+ const icon=$("#editDesignIcon").value.trim();
+ const label=$("#editDesignLabel").value.trim();
+ $("#offerDesignPreview").innerHTML='<article class="offer theme-'+theme+'"><div class="business">'+esc(selectedDesignOffer.businesses?.name||"Local business")+'</div>'+(icon||label?'<div class="offer-personality">'+(icon?'<span class="offer-icon">'+esc(icon)+'</span>':'')+(label?'<span class="offer-label">'+esc(label)+'</span>':'')+'</div>':'')+'<h3>'+esc(selectedDesignOffer.title)+'</h3><p>'+esc(selectedDesignOffer.description||"Your offer description will appear here.")+'</p><div class="meta">'+esc(selectedDesignOffer.terms||"Offer terms")+'</div></article>';
+}
+window.designOffer=async id=>{
+ const {data:o,error}=await sb.from("offers").select("*,businesses(name)").eq("id",id).single();
+ if(error)return status("Could not open offer design: "+error.message);
+ selectedDesignOffer=o;
+ $("#editDesignTheme").value=["classic","evergreen","cranberry","midnight"].includes(o.design_theme)?o.design_theme:"classic";
+ $("#editDesignIcon").value=o.design_icon||"";
+ $("#editDesignLabel").value=o.design_label||"";
+ updateOfferDesignPreview();
+ $("#offerDesignEditor").classList.remove("hidden");
+ $("#offerDesignEditor").scrollIntoView({behavior:"smooth",block:"center"});
+};
+["editDesignTheme","editDesignIcon","editDesignLabel"].forEach(id=>$("#"+id).addEventListener("input",updateOfferDesignPreview));
+$("#closeDesignEditor").onclick=()=>{$("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;};
+$("#cancelOfferDesign").onclick=$("#closeDesignEditor").onclick;
+$("#saveOfferDesign").onclick=async()=>{
+ if(!selectedDesignOffer)return;
+ const button=$("#saveOfferDesign");button.disabled=true;button.textContent="Saving…";
+ const design_theme=$("#editDesignTheme").value;
+ const design_icon=$("#editDesignIcon").value.trim()||null;
+ const design_label=$("#editDesignLabel").value.trim()||null;
+ const {error}=await sb.from("offers").update({design_theme,design_icon,design_label}).eq("id",selectedDesignOffer.id);
+ button.disabled=false;button.textContent="Save design";
+ if(error)return status("Could not save offer design: "+error.message);
+ $("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;
+ status("Offer design saved.");await offers();
+};
+
 window.toggleOffer=async(id,active)=>{
  if(!confirm("Are you sure you want to "+(active?"activate":"pause")+" this offer?"))return;
  const {error}=await sb.from("offers").update({active}).eq("id",id);if(error)return status("Offer status change failed: "+error.message);
