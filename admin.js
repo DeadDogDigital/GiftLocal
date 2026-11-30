@@ -125,6 +125,68 @@ window.editOffer=async id=>{
 };
 
 let selectedDesignOffer=null;
+let selectedDesignImage=null;
+let pendingDesignUpload=null;
+const OFFER_IMAGE_PRESETS=[{"id":"classic","label":"Christmas classic","url":"https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=900&q=82"},{"id":"coffee","label":"Coffee shop","url":"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=82"},{"id":"bakery","label":"Bakery and treats","url":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=82"},{"id":"gifts","label":"Gifts and retail","url":"https://images.unsplash.com/photo-1513883049090-d0b7439799bf?auto=format&fit=crop&w=900&q=82"},{"id":"beauty","label":"Beauty and wellbeing","url":"https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=82"},{"id":"theatre","label":"Theatre and pantomime","url":"https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=82"}];
+function updateOfferDesignPreview(){
+ if(!selectedDesignOffer)return;
+ const theme=$("#editDesignTheme").value;
+ const label=$("#editDesignLabel").value.trim();
+ const headline=$("#editDesignHeadline").value.trim()||"A special treat awaits";
+ const image=selectedDesignImage||OFFER_IMAGE_PRESETS[0].url;
+ const business=selectedDesignOffer.businesses?.name||"Local business";
+ const title=selectedDesignOffer.title||"Your offer";
+ $("#offerDesignPreview").innerHTML='<article class="offer theme-'+theme+'"><img class="offer-photo" src="'+esc(image)+'" alt=""><div class="offer-content"><div class="offer-kicker"><span class="offer-label">'+esc(label||"A little Christmas extra")+'</span><span class="offer-number">OFFER 01</span></div><div class="business">'+esc(business)+'</div><h3>'+esc(headline)+'</h3><p>'+esc(selectedDesignOffer.description||title)+'</p><div class="meta">'+esc(selectedDesignOffer.terms||"Offer terms")+'</div><button type="button" disabled>Use this treat</button></div></article>';
+}
+window.designOffer=async id=>{
+ const {data:o,error}=await sb.from("offers").select("*,businesses(name)").eq("id",id).single();
+ if(error)return status("Could not open offer design: "+error.message);
+ selectedDesignOffer=o;pendingDesignUpload=null;
+ selectedDesignImage=o.design_image_url||OFFER_IMAGE_PRESETS[0].url;
+ $("#editDesignTheme").value=["classic","evergreen","cranberry","midnight"].includes(o.design_theme)?o.design_theme:"classic";
+ $("#editDesignLabel").value=o.design_label||"A little Christmas extra";
+ $("#editDesignHeadline").value=o.design_headline||"A special treat awaits";
+ $("#customOfferImage").value="";
+ document.querySelectorAll("[data-image-preset]").forEach(b=>b.classList.toggle("selected",OFFER_IMAGE_PRESETS.find(p=>p.id===b.dataset.imagePreset)?.url===selectedDesignImage));
+ updateOfferDesignPreview();
+ $("#offerDesignEditor").classList.remove("hidden");
+ $("#offerDesignEditor").scrollIntoView({behavior:"smooth",block:"center"});
+};
+document.querySelectorAll("[data-image-preset]").forEach(button=>button.addEventListener("click",()=>{
+ const preset=OFFER_IMAGE_PRESETS.find(p=>p.id===button.dataset.imagePreset);if(!preset)return;
+ selectedDesignImage=preset.url;pendingDesignUpload=null;$("#customOfferImage").value="";
+ document.querySelectorAll("[data-image-preset]").forEach(b=>b.classList.toggle("selected",b===button));
+ updateOfferDesignPreview();
+}));
+$("#customOfferImage").addEventListener("change",()=>{
+ const file=$("#customOfferImage").files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){status("Choose a JPG, PNG or WebP image smaller than 5 MB.");$("#customOfferImage").value="";return;}
+ pendingDesignUpload=file;selectedDesignImage=URL.createObjectURL(file);
+ document.querySelectorAll("[data-image-preset]").forEach(b=>b.classList.remove("selected"));
+ updateOfferDesignPreview();
+});
+$("#removeOfferImage").onclick=()=>{selectedDesignImage=null;pendingDesignUpload=null;$("#customOfferImage").value="";document.querySelectorAll("[data-image-preset]").forEach(b=>b.classList.remove("selected"));updateOfferDesignPreview();};
+["editDesignTheme","editDesignLabel","editDesignHeadline"].forEach(id=>$("#"+id).addEventListener("input",updateOfferDesignPreview));
+$("#closeDesignEditor").onclick=()=>{$("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;pendingDesignUpload=null;};
+$("#cancelOfferDesign").onclick=$("#closeDesignEditor").onclick;
+$("#saveOfferDesign").onclick=async()=>{
+ if(!selectedDesignOffer)return;
+ const button=$("#saveOfferDesign");button.disabled=true;button.textContent="Saving…";
+ let design_image_url=selectedDesignImage;
+ if(pendingDesignUpload){
+  const safeName=pendingDesignUpload.name.toLowerCase().replace(/[^a-z0-9.]+/g,"-");
+  const objectPath=selectedDesignOffer.id+"/"+Date.now()+"-"+safeName;
+  const {error:uploadError}=await sb.storage.from("offer-designs").upload(objectPath,pendingDesignUpload,{cacheControl:"31536000",contentType:pendingDesignUpload.type,upsert:false});
+  if(uploadError){button.disabled=false;button.textContent="Save design";return status("Image upload failed: "+uploadError.message);}
+  design_image_url=sb.storage.from("offer-designs").getPublicUrl(objectPath).data.publicUrl;
+ }
+ const updates={design_theme:$("#editDesignTheme").value,design_image_url,design_label:$("#editDesignLabel").value.trim()||null,design_headline:$("#editDesignHeadline").value.trim()||null};
+ const {error}=await sb.from("offers").update(updates).eq("id",selectedDesignOffer.id);
+ button.disabled=false;button.textContent="Save design";
+ if(error)return status("Could not save offer design: "+error.message);
+ $("#offerDesignEditor").classList.add("hidden");selectedDesignOffer=null;pendingDesignUpload=null;
+ status("Offer design saved.");await offers();
+};
 function updateOfferDesignPreview(){
  if(!selectedDesignOffer)return;
  const theme=$("#editDesignTheme").value;
