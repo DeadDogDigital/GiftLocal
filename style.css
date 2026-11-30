@@ -120,3 +120,28 @@ footer span{font-size:13px;color:#70766f}
 .offer-icon{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:50%;background:var(--offer-wash,#f4ead6);font-size:19px}
 .offer-label{display:inline-block;padding:5px 10px;border:1px solid color-mix(in srgb,var(--offer-accent,var(--gold)) 45%,transparent);border-radius:999px;color:var(--green);background:var(--offer-wash,#f4ead6);font:600 12px 'Crimson Text',Georgia,serif;letter-spacing:.04em}
 .offer.theme-evergreen .offer-label,.offer.theme-cranberry .offer-label,.offer.theme-midnight .offer-label{border-color:var(--offer-accent)}
+
+/* Premium photographic offer cards */
+.offer{padding:0;background:#080b09;color:#f7f4ed;border:1px solid #26352d;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.offer:before,.offer:after{display:none}
+.offer-photo{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;background:#193c31}
+.offer-content{padding:18px 19px 20px}
+.offer-kicker{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}
+.offer .offer-label{display:inline-block;margin:0;padding:6px 11px;border:0;border-radius:999px;background:#07351f;color:#35d477;font:700 12px/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.offer-number{color:#aaa;font:400 12px Arial,sans-serif;white-space:nowrap;letter-spacing:.06em}
+.offer .business{color:#fff;font:700 15px Arial,sans-serif;letter-spacing:.04em;margin:0 0 16px}
+.offer h3{color:var(--offer-accent,#d5b75c);font:700 clamp(25px,6vw,34px)/1.1 Arial,sans-serif;margin:0 0 16px}
+.offer p{color:#f0eee9;font:400 17px/1.5 Arial,sans-serif;margin:0 0 14px}
+.offer .meta{color:#b9b9b5;font:400 13px/1.5 Arial,sans-serif}
+.offer .offer-location{border-top:1px solid #26352d;color:#e7e5df}
+.offer .directions-link{border-color:#9caa9e;color:#e7eee8}
+.offer button{border-radius:12px;background:#174633;color:#fff;box-shadow:none;font:700 17px Arial,sans-serif;min-height:58px}
+.offer button:active{transform:none;box-shadow:none}
+.offer.theme-classic{--offer-accent:#d5b75c;--offer-wash:#fdf6e8;background:#080b09}
+.offer.theme-evergreen{--offer-accent:#43bd75;--offer-wash:#edf3e9;background:#080b09}
+.offer.theme-cranberry{--offer-accent:#ef7e82;--offer-wash:#f8eceb;background:#080b09}
+.offer.theme-midnight{--offer-accent:#8fb5e4;--offer-wash:#edf0f4;background:#080b09}
+.offer .offer-icon{background:#153d2c}
+.offer .badge{background:#183b2b;color:#b8ebc9;border-color:#47745a}
+.offer .code{background:#f6f0e5;color:#183c30}
+.offer.used{background:#101512}
