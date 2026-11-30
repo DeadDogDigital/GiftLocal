@@ -99,17 +99,20 @@ async function load(){
       const mapQuery=encodeURIComponent([biz.name||"local business","Hexham","Northumberland"].filter(Boolean).join(" "));
       const directions='<div class="offer-location"><span>📍 '+esc(biz.category||"Independent Hexham business")+'</span><a class="directions-link" href="https://www.google.com/maps/search/?api=1&query='+mapQuery+'" target="_blank" rel="noopener noreferrer">Find in Hexham ↗</a></div>';
       const theme=["classic","evergreen","cranberry","midnight"].includes(o.design_theme)?o.design_theme:"classic";
+      const offerImage=o.design_image_url?'<img class="offer-photo" src="'+esc(o.design_image_url)+'" alt="">':'';
+      const offerHeadline=o.design_headline||"";
       const offerIntro=(o.design_icon?'<span class="offer-icon" aria-hidden="true">'+esc(o.design_icon)+'</span>':"")+(o.design_label?'<span class="offer-label">'+esc(o.design_label)+'</span>':"");
-      return '<article class="offer theme-'+theme+' '+(r?"used":"")+'">'+
+      return '<article class="offer theme-'+theme+' '+(r?"used":"")+'">'+offerImage+
+        '<div class="offer-content">'+
         (offerIntro?'<div class="offer-personality">'+offerIntro+'</div>':"")+
         '<div class="business">'+esc(biz.name||"Hexham business")+'</div>'+
-        '<h3>'+esc(o.title)+'</h3>'+
+        '<h3>'+esc(offerHeadline||o.title)+'</h3>'+
         '<p>'+esc(o.description||"A little something from Santa.")+'</p>'+
         directions+
         (o.terms?'<div class="meta" style="margin-top:10px">'+esc(o.terms)+'</div>':"")+
         '<div class="meta" style="margin-top:8px">Valid until '+date(o.valid_until||campaign.ends_at)+'</div>'+
         action+
-      '</article>';
+        '</div></article>';
     }).join(""):'<div class="card state"><div class="gift">🎁</div><h2>Your treats are on their way</h2><p>There aren’t any treats to show just yet. Please check back soon or ask one of Santa’s elves for help.</p></div>';
 
     document.querySelectorAll("[data-offer]").forEach(b=>b.onclick=()=>showConfirm(offers.find(o=>o.id===b.dataset.offer)||{title:"this treat"},b));
