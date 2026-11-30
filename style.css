@@ -106,3 +106,17 @@ footer span{font-size:13px;color:#70766f}
 .offer .qr-toggle{margin-top:12px;background:transparent;color:var(--green);border:1px solid var(--green);font-size:14px;padding:10px 13px}
 .offer .qr-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .qr-preview.hidden{display:none!important}
+
+
+/* Individual offer accents: one shared layout, four restrained colourways. */
+.offer{overflow:hidden}
+.offer:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--offer-accent,var(--gold))}
+.offer:after{content:"✦";color:var(--offer-accent,var(--gold));opacity:.42}
+.offer.theme-classic{--offer-accent:#c49a2a;--offer-wash:#fdf6e8}
+.offer.theme-evergreen{--offer-accent:#47745a;--offer-wash:#edf3e9;background:linear-gradient(135deg,#fdf6e8 0%,#edf3e9 100%)}
+.offer.theme-cranberry{--offer-accent:#9b3d4b;--offer-wash:#f8eceb;background:linear-gradient(135deg,#fdf6e8 0%,#f8eceb 100%)}
+.offer.theme-midnight{--offer-accent:#536b87;--offer-wash:#edf0f4;background:linear-gradient(135deg,#fdf6e8 0%,#edf0f4 100%)}
+.offer-personality{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding-right:28px}
+.offer-icon{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:50%;background:var(--offer-wash,#f4ead6);font-size:19px}
+.offer-label{display:inline-block;padding:5px 10px;border:1px solid color-mix(in srgb,var(--offer-accent,var(--gold)) 45%,transparent);border-radius:999px;color:var(--green);background:var(--offer-wash,#f4ead6);font:600 12px 'Crimson Text',Georgia,serif;letter-spacing:.04em}
+.offer.theme-evergreen .offer-label,.offer.theme-cranberry .offer-label,.offer.theme-midnight .offer-label{border-color:var(--offer-accent)}
