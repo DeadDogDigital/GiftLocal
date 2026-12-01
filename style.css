@@ -160,3 +160,25 @@ footer span{font-size:13px;color:#70766f}
   outline:3px solid #d5b75c;
   outline-offset:3px;
 }
+
+
+/* Make the staff fallback action unmistakable on the customer's phone */
+.offer .fallback-redeem{
+  display:block;
+  width:100%;
+  min-height:62px;
+  margin:18px 0 12px;
+  padding:15px 16px;
+  border:2px solid #f0c85a!important;
+  border-radius:12px;
+  background:#f0c85a!important;
+  color:#17251d!important;
+  font:800 17px/1.25 Arial,sans-serif;
+  letter-spacing:.015em;
+  text-align:center;
+  box-shadow:0 4px 0 #9b741d,0 7px 16px rgba(0,0,0,.28)!important;
+}
+.offer .fallback-redeem:hover{background:#ffda75!important}
+.offer .fallback-redeem:active{transform:translateY(2px);box-shadow:0 2px 0 #9b741d!important}
+.offer .fallback-redeem:focus-visible{outline:4px solid #fff!important;outline-offset:3px}
+.offer .fallback-help{color:#f0d98f;font-weight:600;font-size:13px}
