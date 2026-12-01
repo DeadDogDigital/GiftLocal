@@ -145,3 +145,18 @@ footer span{font-size:13px;color:#70766f}
 .offer .badge{background:#183b2b;color:#b8ebc9;border-color:#47745a}
 .offer .code{background:#f6f0e5;color:#183c30}
 .offer.used{background:#101512}
+
+/* Slightly clearer redemption action, while keeping it understated */
+.offer button:not(:disabled){
+  background:#286747;
+  border:1px solid #4d8a67;
+  color:#fff;
+  box-shadow:0 2px 0 #153d2a, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.offer button:not(:disabled):hover{
+  background:#337b55;
+}
+.offer button:not(:disabled):focus-visible{
+  outline:3px solid #d5b75c;
+  outline-offset:3px;
+}
