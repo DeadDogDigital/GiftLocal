@@ -5,6 +5,39 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 function msg(t){const el=$("#authMsg");el.textContent=t;el.classList.remove("hidden");}
 function status(t){let el=$("#adminMsg");if(!el){el=document.createElement("div");el.id="adminMsg";el.className="notice";$("#app").prepend(el);}el.textContent=t;el.classList.remove("hidden");}
+async function loadRedemptionDashboard(){
+ const totalEl=$("#totalRedeemed"), offersEl=$("#offersRedeemed");
+ if(!totalEl||!offersEl)return;
+ totalEl.textContent="Loading…";offersEl.textContent="Loading…";
+ const {data,error}=await sb.from("redemptions")
+  .select("id,redeemed_at,status,redemption_code,offers(title,businesses(name)),booklets(family_surname)")
+  .eq("status","redeemed")
+  .order("redeemed_at",{ascending:false})
+  .limit(1000);
+ if(error){
+  totalEl.textContent="Unavailable";offersEl.textContent="Unavailable";
+  $("#redemptionOfferSummary").innerHTML='<p class="danger">Could not load redemptions: '+esc(error.message)+'</p>';
+  $("#redemptionHistory").innerHTML="";
+  return;
+ }
+ const rows=data||[];
+ const byOffer=new Map();
+ rows.forEach(r=>{
+  const title=r.offers?.title||"Offer unavailable";
+  const business=r.offers?.businesses?.name||"Business unavailable";
+  const key=title+"||"+business;
+  const item=byOffer.get(key)||{title,business,count:0};
+  item.count++;byOffer.set(key,item);
+ });
+ totalEl.textContent=String(rows.length);
+ offersEl.textContent=String(byOffer.size);
+ $("#redemptionOfferSummary").innerHTML=byOffer.size
+  ?Array.from(byOffer.values()).map(o=>'<div class="row"><div><strong>'+esc(o.title)+'</strong><div class="muted">'+esc(o.business)+'</div></div><strong>'+o.count+' redeemed</strong></div>').join("")
+  :'<p class="muted">No offers have been redeemed yet.</p>';
+ $("#redemptionHistory").innerHTML=rows.length
+  ?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:10px 6px">Offer</th><th style="padding:10px 6px">Business</th><th style="padding:10px 6px">Family</th><th style="padding:10px 6px">Redeemed</th></tr></thead><tbody>'+rows.map(r=>'<tr><td style="padding:10px 6px;border-top:1px solid var(--line)">'+esc(r.offers?.title||"Offer unavailable")+'</td><td style="padding:10px 6px;border-top:1px solid var(--line)">'+esc(r.offers?.businesses?.name||"")+'</td><td style="padding:10px 6px;border-top:1px solid var(--line)">'+esc(r.booklets?.family_surname||"Family")+'</td><td style="padding:10px 6px;border-top:1px solid var(--line)">'+esc(r.redeemed_at?new Date(r.redeemed_at).toLocaleString("en-GB"):"Date unavailable")+'</td></tr>').join("")+'</tbody></table></div>'
+  :'<p class="muted">No individual redemptions recorded yet.</p>';
+}
 async function loadOfferClickStats(){
  const countEl=$("#queensHallClickCount");
  if(!countEl)return;
@@ -18,7 +51,7 @@ async function load(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){$("#auth").classList.remove("hidden");$("#app").classList.add("hidden");return;}
  $("#auth").classList.add("hidden");$("#app").classList.remove("hidden");$("#userEmail").textContent=user.email||"Signed in";
- await Promise.all([campaigns(),businesses(),offers(),booklets(),loadOfferClickStats()]);
+ await Promise.all([campaigns(),businesses(),offers(),booklets(),loadOfferClickStats(),loadRedemptionDashboard()]);
 }
 
 let bookletOffset=0;
@@ -204,6 +237,7 @@ window.toggleOffer=async(id,active)=>{
 $("#signup").onclick=async()=>{const email=$("#email").value.trim();const password=$("#password").value;if(!email||password.length<8)return msg("Enter an email and a password of at least 8 characters.");const {error}=await sb.auth.signUp({email,password});if(error)msg(error.message);else msg("Account created. If email confirmation is enabled, confirm your email, then sign in.");};
 $("#login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error)msg(error.message);else load();};
 $("#logout").onclick=async()=>{await sb.auth.signOut();load();};
+$("#refreshRedemptions").onclick=loadRedemptionDashboard;
 $("#refreshOfferClicks").onclick=loadOfferClickStats;
 $("#createCampaign").onclick=async()=>{
  const {error}=await sb.from("campaigns").insert({name:$("#cName").value,slug:$("#cSlug").value,town:"Hexham",starts_at:new Date($("#cStart").value).toISOString(),ends_at:new Date($("#cEnd").value).toISOString(),status:"draft"});
