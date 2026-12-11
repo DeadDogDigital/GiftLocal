@@ -90,7 +90,7 @@ async function load(){
       const redeemed=r&&r.status==="redeemed";
       let action="";
       if(o.external_url){
-        action='<a class="external-offer-button" href="'+esc(o.external_url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.external_cta_label||"View offer and book online")+'</a>';
+        action='<a class="external-offer-button" data-track-external-offer="'+esc(o.id)+'" href="'+esc(o.external_url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.external_cta_label||"View offer and book online")+'</a>';
       }else if(redeemed){
         action='<div class="badge">Treat redeemed</div>';
       }else if(pending){
@@ -117,6 +117,15 @@ async function load(){
         '</div></article>';
     }).join(""):'<div class="card state"><div class="gift">🎁</div><h2>Your treats are on their way</h2><p>There aren’t any treats to show just yet. Please check back soon or ask one of Santa’s elves for help.</p></div>';
 
+    document.querySelectorAll("[data-track-external-offer]").forEach(link=>link.addEventListener("click",()=>{
+      const offerId=link.dataset.trackExternalOffer;
+      fetch("https://atewdukqcmsamcdcdrvx.supabase.co/rest/v1/offer_clicks",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":"sb_publishable_1IouD0L-dhVbFlDtSYSXow_Q3OvIJor","Prefer":"return=minimal"},
+        body:JSON.stringify({offer_id:offerId}),
+        keepalive:true
+      }).catch(()=>{});
+    }));
     document.querySelectorAll("[data-offer]").forEach(b=>b.onclick=()=>showConfirm(offers.find(o=>o.id===b.dataset.offer)||{title:"this treat"},b));
     document.querySelectorAll("[data-fallback]").forEach(b=>b.onclick=()=>fallbackConfirm(offers.find(o=>o.id===b.dataset.fallback)||{title:"this treat"}));
     document.querySelectorAll("[data-toggle-qr]").forEach(b=>b.onclick=()=>{const preview=document.querySelector('[data-qr-preview="'+b.dataset.toggleQr+'"]');if(!preview)return;const opening=preview.classList.contains("hidden");preview.classList.toggle("hidden",!opening);b.setAttribute("aria-expanded",String(opening));b.textContent=opening?"Hide QR preview":"Show QR code again";});
