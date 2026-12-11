@@ -89,7 +89,9 @@ async function load(){
       const pending=r&&r.status==="pending";
       const redeemed=r&&r.status==="redeemed";
       let action="";
-      if(redeemed){
+      if(o.external_url){
+        action='<a class="external-offer-button" href="'+esc(o.external_url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.external_cta_label||"View offer and book online")+'</a>';
+      }else if(redeemed){
         action='<div class="badge">Treat redeemed</div>';
       }else if(pending){
         action='<div class="badge">Ready to show</div><button type="button" class="qr-toggle" data-toggle-qr="'+o.id+'" aria-expanded="true">Hide QR preview</button><div class="qr-preview" data-qr-preview="'+o.id+'"><div class="show-code"><strong>SHOW THIS QR CODE TO THE BUSINESS</strong></div><div class="qr-wrap"><canvas id="qr-'+o.id+'"></canvas></div><div class="code">'+esc(r.redemption_code)+'</div><p class="meta qr-help">The business scans this code. Your treat is reserved for 20 minutes.</p><button class="fallback-redeem" data-fallback="'+o.id+'">Staff redeem on this phone</button><p class="meta fallback-help">Use this if the business cannot get a signal to scan the QR. Your phone needs an internet connection.</p></div>';
