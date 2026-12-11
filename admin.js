@@ -5,11 +5,20 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 function msg(t){const el=$("#authMsg");el.textContent=t;el.classList.remove("hidden");}
 function status(t){let el=$("#adminMsg");if(!el){el=document.createElement("div");el.id="adminMsg";el.className="notice";$("#app").prepend(el);}el.textContent=t;el.classList.remove("hidden");}
+async function loadOfferClickStats(){
+ const countEl=$("#queensHallClickCount");
+ if(!countEl)return;
+ countEl.textContent="Loading…";
+ const {count,error}=await sb.from("offer_clicks").select("id",{count:"exact",head:true}).eq("offer_id","5ab2b60f-eb66-4677-bd56-cea01e6f81b4");
+ if(error){countEl.textContent="Unavailable";$("#offerClickUpdated").textContent="Could not load click figures: "+error.message;return;}
+ countEl.textContent=String(count??0);
+ $("#offerClickUpdated").textContent="Total clicks recorded since tracking was enabled.";
+}
 async function load(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){$("#auth").classList.remove("hidden");$("#app").classList.add("hidden");return;}
  $("#auth").classList.add("hidden");$("#app").classList.remove("hidden");$("#userEmail").textContent=user.email||"Signed in";
- await Promise.all([campaigns(),businesses(),offers(),booklets()]);
+ await Promise.all([campaigns(),businesses(),offers(),booklets(),loadOfferClickStats()]);
 }
 
 let bookletOffset=0;
@@ -195,6 +204,7 @@ window.toggleOffer=async(id,active)=>{
 $("#signup").onclick=async()=>{const email=$("#email").value.trim();const password=$("#password").value;if(!email||password.length<8)return msg("Enter an email and a password of at least 8 characters.");const {error}=await sb.auth.signUp({email,password});if(error)msg(error.message);else msg("Account created. If email confirmation is enabled, confirm your email, then sign in.");};
 $("#login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error)msg(error.message);else load();};
 $("#logout").onclick=async()=>{await sb.auth.signOut();load();};
+$("#refreshOfferClicks").onclick=loadOfferClickStats;
 $("#createCampaign").onclick=async()=>{
  const {error}=await sb.from("campaigns").insert({name:$("#cName").value,slug:$("#cSlug").value,town:"Hexham",starts_at:new Date($("#cStart").value).toISOString(),ends_at:new Date($("#cEnd").value).toISOString(),status:"draft"});
  if(error)return status("Campaign creation failed: "+error.message);status("Campaign created.");await campaigns();
